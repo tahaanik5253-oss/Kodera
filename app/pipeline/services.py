@@ -3,14 +3,16 @@
 STT, LLM and TTS all go through the same server, so one key (LLM_API_KEY) is used.
 """
 
-from typing import Literal
+from typing import Any, Literal
 
 import httpx2 as httpx  # the HTTP package the OpenAI SDK (v3) and LiveKit plugin use
 import openai as openai_sdk
+from livekit.agents import stt as lk_stt
 from livekit.agents import vad as lk_vad
 from livekit.plugins import openai, silero
 
 from app.core.config import Settings
+from app.pipeline.original_audio import SplitVAD
 from app.pipeline.prompts import build_stt_prompt
 
 TTS_SAMPLE_RATE = 24_000  # the GPU TTS server returns raw PCM at 24 kHz
@@ -105,3 +107,12 @@ def create_vad() -> lk_vad.VAD:
             activation_threshold=0.6,
         )
     return _vad
+
+
+def turn_stt(s: Settings, stt: lk_stt.STT[Any]) -> lk_stt.STT[Any]:
+    """The speech-to-text of a call. LiveKit cuts the turns out of the audio with a voice detector
+    either way; with STT_ORIGINAL_AUDIO the detector still hears the cleaned audio, but each turn
+    is written down from the original (app/pipeline/original_audio.py)."""
+    if not s.stt_original_audio:
+        return stt
+    return lk_stt.StreamAdapter(stt=stt, vad=SplitVAD(create_vad(), VAD_SAMPLE_RATE))

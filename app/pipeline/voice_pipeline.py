@@ -504,7 +504,7 @@ async def run_call(
 
     from app.pipeline.denoise import Denoiser
     from app.pipeline.exotel_io import WIRES, ExotelSocket
-    from app.pipeline.services import create_llm, create_stt, create_tts, create_vad
+    from app.pipeline.services import create_llm, create_stt, create_tts, create_vad, turn_stt
     from app.pipeline.tools import build_tools
     from app.pipeline.voice_gate import VoiceGate
 
@@ -600,10 +600,15 @@ async def run_call(
         tools=tools,
     )
     session: AgentSession[None] = AgentSession(
-        stt=create_stt(
+        stt=turn_stt(
             settings,
-            language,
-            None if legacy else f"Phone call to {settings.clinic_name}. Words: {compiled.stt_hint}",
+            create_stt(
+                settings,
+                language,
+                None
+                if legacy
+                else f"Phone call to {settings.clinic_name}. Words: {compiled.stt_hint}",
+            ),
         ),
         llm=create_llm(settings),
         tts=create_tts(settings),

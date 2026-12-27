@@ -31,6 +31,7 @@ from livekit import rtc
 from livekit.agents.voice import io
 
 from app.pipeline.denoise import Denoiser
+from app.pipeline.original_audio import ORIGINAL
 from app.pipeline.voice_gate import VoiceGate
 from app.providers import exotel as exotel_provider
 from app.providers import twilio as twilio_provider
@@ -87,6 +88,7 @@ class ExotelAudioInput(io.AudioInput):
         self._odd = b""  # half a sample left over from the previous payload
         self.denoiser = denoiser  # noise suppression, before voice detection and speech-to-text
         self.gate = gate  # then background voices are turned down
+        self._original = bytearray()  # the same audio before both filters, sample for sample
 
     def push(self, pcm: bytes) -> None:
         data = self._odd + pcm
@@ -94,6 +96,8 @@ class ExotelAudioInput(io.AudioInput):
         self._odd = data[usable:]
         if not usable:
             return
+        if self.denoiser is not None or self.gate is not None:
+            self._original += data[:usable]
         if self.denoiser is not None:
             data = self.denoiser.push(data[:usable])
             usable = len(data)
@@ -101,6 +105,8 @@ class ExotelAudioInput(io.AudioInput):
                 return  # still filling the filter's first 10 ms
         if self.gate is not None:
             data = self.gate.push(data[:usable])
+        original = bytes(self._original[:usable])
+        del self._original[:usable]
         if self._frames.qsize() >= MAX_INPUT_FRAMES:
             with contextlib.suppress(asyncio.QueueEmpty):
                 self._frames.get_nowait()
@@ -110,6 +116,8 @@ class ExotelAudioInput(io.AudioInput):
                 sample_rate=SAMPLE_RATE,
                 num_channels=1,
                 samples_per_channel=usable // 2,
+                # Speech-to-text may use it (app/pipeline/original_audio.py).
+                userdata={ORIGINAL: original} if len(original) == usable else None,
             )
         )
 

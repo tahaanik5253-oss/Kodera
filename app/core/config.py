@@ -158,6 +158,9 @@ class Settings(BaseSettings):
     # sound mixed back in (0 = remove all background, 0.15 = about 16 dB quieter).
     noise_suppression: bool = True
     noise_keep: float = 0.15
+    # Speech-to-text gets the caller's original sound; the noise suppression and the voice gate
+    # then only decide when the caller speaks (app/pipeline/original_audio.py).
+    stt_original_audio: bool = True
     # Background voices (people near the caller, a TV): audio this many dB quieter than the
     # caller's own voice is turned down 30 dB before voice detection and speech-to-text.
     # Lower = stricter; too low cuts the caller's soft words.
