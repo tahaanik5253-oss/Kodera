@@ -24,7 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.business import agent_config, integrations, tenants
 from app.business.appointments import schedule_from_settings
-from app.business.booking_backend import greeting_doctors, hms_doctors, prefetch_hms
+from app.business.booking_backend import for_client, greeting_doctors, hms_doctors, prefetch_hms
 from app.business.call_flush import flush_call
 from app.core import metrics
 from app.core.config import Settings
@@ -490,6 +490,7 @@ async def run_call(
     tenants.current_tenant.set(tenant.id)  # every booking query of this call uses it
     rls_tenant.set(tenant.id)  # Postgres row-level security for this call (app/db/rls.py)
     settings = agent_config.apply(settings, tenant.agent_config, tenant_name=tenant.name)
+    settings = for_client(settings, tenant.id)  # another client never sees the hospital's doctors
     # The client's agent (PLAN.md 4.2): prompt layers, actions, mode (paused, over the limit).
     cfg = agent_config.clean(tenant.agent_config)
     layers = await tenants.prompt_layers(session_factory)

@@ -14,12 +14,15 @@ from datetime import date, datetime, timedelta
 from typing import Protocol
 
 import structlog
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.business import appointments as appts
 from app.business.appointments import MIN_LEAD_MINUTES, Outcome, Schedule
 from app.business.calcom_sync import mirror_booking, mirror_cancel
+from app.business.tenants import current_tenant
 from app.core.config import Settings
+from app.db.models import DEFAULT_TENANT_ID
 from app.integrations.calcom import CalClient, CalError
 from app.integrations.hms import Doctor, HmsClient, HmsError
 
@@ -372,9 +375,25 @@ async def keep_hms_warm(settings: Settings, every_seconds: int = 540) -> None:
         await asyncio.sleep(every_seconds)
 
 
+def for_client(settings: Settings, tenant_id: int) -> Settings:
+    """The hospital system, Cal.diy, Google Sheet and Google Calendar in .env / the settings page
+    belong to the original install (tenant 1). Every other client books in our own table only:
+    its appointments must never land in another business's system."""
+    if tenant_id == DEFAULT_TENANT_ID:
+        return settings
+    return settings.model_copy(
+        update={
+            "booking_backend": "local",
+            "google_sheet_url": "",
+            "google_refresh_token": SecretStr(""),
+        }
+    )
+
+
 def make_backend(settings: Settings, factory: Factory) -> BookingBackend:
     """The backend chosen by BOOKING_BACKEND, plus the Google Sheet and Google Calendar copies
     when they are set up. Each copy is made in the background after the database save."""
+    settings = for_client(settings, current_tenant.get())
     backend = _make_backend(settings, factory)
     sched = appts.schedule_from_settings(settings)
     if settings.google_sheet_url:

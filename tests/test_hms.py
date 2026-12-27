@@ -6,11 +6,13 @@ from typing import Any
 
 import httpx
 import pytest
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.business import appointments as appts
 from app.business import booking_backend
-from app.business.booking_backend import DoctorNeeded, HmsBackend, pick_doctor
+from app.business.booking_backend import DoctorNeeded, HmsBackend, LocalBackend, pick_doctor
+from app.business.tenants import current_tenant
 from app.core.config import Settings
 from app.integrations.hms import Doctor, HmsClient, parse_label, slot_label
 from app.pipeline.tools import build_tools
@@ -244,3 +246,25 @@ async def test_a_family_sharing_one_phone_gets_one_record_each(hms: FakeHms) -> 
     # A "+" alias of the agent's own address (the HMS accepts only @gmail.com addresses).
     emails = [c[2]["email"] for c in hms.calls if c[1] == "/auth/register"]
     assert all(e.startswith("ai+p9876543210.") and e.endswith("@clinic") for e in emails)
+
+
+async def test_other_clients_never_use_the_hospital_system() -> None:
+    shared = SETTINGS.model_copy(
+        update={
+            "booking_backend": "hms",
+            "hms_api_url": "https://hms/api",
+            "hms_email": "ai@clinic",
+            "hms_password": SecretStr("pw"),
+            "google_sheet_url": "https://script.google.com/x/exec",
+            "google_refresh_token": SecretStr("refresh"),
+        }
+    )
+    token = current_tenant.set(2)
+    try:
+        # Exactly the plain local list: no hospital, no Sheet copy, no Calendar copy.
+        assert type(booking_backend.make_backend(shared, None)) is LocalBackend  # type: ignore[arg-type]
+    finally:
+        current_tenant.reset(token)
+    assert await booking_backend.hms_doctors(booking_backend.for_client(shared, 2)) == []
+    assert booking_backend.for_client(shared, 1) is shared  # the hospital itself: unchanged
+    assert type(booking_backend.make_backend(shared, None)) is not LocalBackend  # type: ignore[arg-type]

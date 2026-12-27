@@ -45,6 +45,17 @@ async def _tenant(factory: Factory, scope: Scope) -> Tenant:
     return t
 
 
+def _must_be_callable(tenant: Tenant) -> None:
+    """The queue only calls for active clients: say so, instead of a campaign that never dials."""
+    if tenant.status != "active":
+        raise ApiError(
+            409,
+            "client_not_active",
+            f"This client's status is {tenant.status}, so no calls can be made. "
+            "Set it to Active on the client's page in the admin dashboard, then try again.",
+        )
+
+
 def _country(tz: str) -> str:
     """Numbers without a country code get the client's: +1 in the Americas, else +91."""
     return "1" if tz.startswith("America/") else "91"
@@ -192,6 +203,7 @@ async def create_campaign(
     body: CampaignIn, scope: Scope, factory: Factory, who: CanWrite
 ) -> CampaignOut:
     tenant = await _tenant(factory, scope)
+    _must_be_callable(tenant)
     async with factory() as session:
         plan = await session.get(Plan, tenant.plan_key)
     if plan is not None and body.max_concurrent > plan.max_concurrent_calls:
@@ -277,6 +289,8 @@ async def control_campaign(
     who: CanWrite,
 ) -> CampaignOut:
     allowed_from, to = ACTIONS[action]
+    if action == "resume":
+        _must_be_callable(await _tenant(factory, scope))
     async with factory() as session, session.begin():
         c = await session.scalar(
             select(Campaign).where(

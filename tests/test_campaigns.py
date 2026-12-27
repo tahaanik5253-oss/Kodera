@@ -16,9 +16,9 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import Settings
-from app.db.models import Campaign, CampaignContact, DoNotCall
+from app.db.models import Campaign, CampaignContact, DoNotCall, Tenant
 from app.services import campaigns, twilio_account
-from tests.api_fixtures import login, send
+from tests.api_fixtures import A, login, send
 
 Factory = async_sessionmaker[AsyncSession]
 # A Monday, 11:00 in India (05:30 UTC): inside a 10:00-19:00 Mon-Sat window.
@@ -119,6 +119,25 @@ async def test_api_roles_and_flow(web: httpx.AsyncClient, data: Factory) -> None
     await login(web, "owner@b.dev")  # another client sees nothing
     assert (await web.get(url)).status_code == 404
     assert (await web.get("/api/v1/tenant/campaigns")).json() == []
+
+
+@pytest.mark.parametrize("status", ["onboarding", "paused"])
+async def test_client_that_is_not_active(
+    web: httpx.AsyncClient, data: Factory, status: str
+) -> None:
+    await login(web, "manager@a.dev")
+    c = (await send(web, "POST", "/api/v1/tenant/campaigns", json=NEW)).json()
+    url = f"/api/v1/tenant/campaigns/{c['id']}"
+    assert (await send(web, "POST", f"{url}/pause")).status_code == 200
+    async with data() as db, db.begin():
+        await db.execute(update(Tenant).where(Tenant.id == A).values(status=status))
+    for r in (
+        await send(web, "POST", "/api/v1/tenant/campaigns", json=NEW),
+        await send(web, "POST", f"{url}/resume"),
+    ):
+        assert r.status_code == 409 and r.json()["error"]["code"] == "client_not_active"
+        assert status in r.json()["error"]["message"]
+    assert (await send(web, "POST", f"{url}/cancel")).status_code == 200  # stopping always works
 
 
 class FakeRedis:
