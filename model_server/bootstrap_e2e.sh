@@ -87,11 +87,19 @@ esac
 
 # ---- helpers ----
 dl() {  # dl URL DEST : resumable download; a finished file is skipped
-  local url="$1" dest="$2"
+  local url="$1" dest="$2" try
   [ -f "$dest.ok" ] && return 0
   mkdir -p "$(dirname "$dest")"
-  curl -fL --retry 8 --retry-delay 3 --retry-all-errors -C - -o "$dest" "$url"
-  touch "$dest.ok"
+  # A stalled download (under 10 KB/s for 20 s) is dropped and continued on a new connection.
+  for try in 1 2 3 4 5 6 7 8; do
+    if curl -fL --connect-timeout 20 --speed-limit 10240 --speed-time 20 -C - -o "$dest" "$url"; then
+      touch "$dest.ok"   # only after success: "dl ... || warn" switches set -e off in here
+      return 0
+    fi
+    echo "download attempt $try failed: $url" >&2
+    sleep 3
+  done
+  return 1
 }
 
 ask() {  # ask VAR "text": keep the variable if set, else read it (hidden) from the terminal
@@ -148,6 +156,7 @@ cmd_status() {
 }
 
 cmd_stop() {
+  if use_systemd; then systemctl stop kodera-models-warmup kodera-models 2>/dev/null || true; fi
   pkill -x ngrok 2>/dev/null && echo "stopped ngrok" || true
   pkill -f run_all.py 2>/dev/null && echo "stopped model server" || true
   sleep 2; pkill -f llama-server 2>/dev/null || true
@@ -269,9 +278,56 @@ GPU_MAX_MEM_PERCENT=92
 EOF
 }
 
+use_systemd() { [ "$(id -u)" -eq 0 ] && [ -d /run/systemd/system ]; }
+
+# As root on a systemd machine the model server is a service: it comes back after a reboot or a
+# crash. The 60 s pause lets a GPU that the temperature guard stopped cool down first (run_all.py
+# also refuses to start on a hot GPU).
+install_service() {
+  cat > /etc/systemd/system/kodera-models.service <<EOF
+[Unit]
+Description=Kodera model server (LLM, speech-to-text, voices)
+After=network-online.target kodera-firewall.service
+Wants=network-online.target
+StartLimitIntervalSec=1800
+StartLimitBurst=10
+[Service]
+User=root
+WorkingDirectory=$MS
+ExecStart=$MS/.venv/bin/python -u run_all.py
+StandardOutput=append:$MS/logs/run_all.out.log
+StandardError=append:$MS/logs/run_all.err.log
+Restart=on-failure
+RestartSec=60
+TimeoutStopSec=30
+[Install]
+WantedBy=multi-user.target
+EOF
+  # The first LLM request after a start can take a minute: make it here, not on a caller's call.
+  cat > /etc/systemd/system/kodera-models-warmup.service <<EOF
+[Unit]
+Description=Warm up the Kodera model server
+After=kodera-models.service
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=$MS
+TimeoutStartSec=900
+ExecStart=/bin/sh -c 'until curl -fsS -m 8 http://127.0.0.1:$PORT/health | grep -q status.:.ok; do sleep 3; done; exec .venv/bin/python smoke_test.py --base http://127.0.0.1:$PORT'
+[Install]
+WantedBy=kodera-models.service
+EOF
+  chmod 644 /etc/systemd/system/kodera-models.service /etc/systemd/system/kodera-models-warmup.service
+  systemctl daemon-reload
+  systemctl enable kodera-models kodera-models-warmup >/dev/null 2>&1
+}
+
 step_server() {
   say "6/7  Starting the model server (the first start loads the models, 1-3 minutes)"
-  if pgrep -f run_all.py >/dev/null; then echo "already running"; else
+  if use_systemd; then install_service; fi
+  if pgrep -f run_all.py >/dev/null; then echo "already running"
+  elif use_systemd; then systemctl reset-failed kodera-models 2>/dev/null || true; systemctl start kodera-models
+  else
     (cd "$MS" && setsid nohup .venv/bin/python -u run_all.py > logs/run_all.out.log 2> logs/run_all.err.log < /dev/null &)
   fi
   local i

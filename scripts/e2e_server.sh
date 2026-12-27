@@ -72,12 +72,40 @@ else
 fi
 
 say "4/8  Firewall: model ports only for this machine and its containers"
+cat > /usr/local/sbin/kodera-firewall <<EOF
+#!/usr/bin/env bash
+# Written by scripts/e2e_server.sh. Safe to run again: rules that exist are kept.
+set -euo pipefail
 for port in 8001 8002 8003 $GPU_PORT; do
-  iptables -C INPUT -p tcp --dport "$port" -j DROP 2>/dev/null && continue
-  iptables -A INPUT -p tcp --dport "$port" -i lo -j ACCEPT
-  iptables -A INPUT -p tcp --dport "$port" -s 172.16.0.0/12 -j ACCEPT
-  iptables -A INPUT -p tcp --dport "$port" -j DROP
+  iptables -w -C INPUT -p tcp --dport "\$port" -j DROP 2>/dev/null && continue
+  iptables -w -A INPUT -p tcp --dport "\$port" -i lo -j ACCEPT
+  iptables -w -A INPUT -p tcp --dport "\$port" -s 172.16.0.0/12 -j ACCEPT
+  iptables -w -A INPUT -p tcp --dport "\$port" -j DROP
 done
+EOF
+chmod 755 /usr/local/sbin/kodera-firewall
+# iptables rules are lost at a reboot: set them again at every boot, before the network is up.
+cat > /etc/systemd/system/kodera-firewall.service <<EOF
+[Unit]
+Description=Kodera firewall: model ports only for this machine and its containers
+DefaultDependencies=no
+After=local-fs.target
+Before=network-pre.target
+Wants=network-pre.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/kodera-firewall
+[Install]
+WantedBy=multi-user.target
+EOF
+# No firewall, no model server.
+mkdir -p /etc/systemd/system/kodera-models.service.d
+printf '[Unit]\nRequires=kodera-firewall.service\n' > /etc/systemd/system/kodera-models.service.d/firewall.conf
+systemctl daemon-reload
+systemctl enable kodera-firewall >/dev/null 2>&1
+/usr/local/sbin/kodera-firewall
+systemctl start kodera-firewall   # not restart: that would restart the model server too
 
 say "5/8  Call app (Docker)"
 cd "$APP"
