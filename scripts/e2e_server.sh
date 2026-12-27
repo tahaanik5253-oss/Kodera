@@ -39,6 +39,9 @@ for _ in $(seq 1 120); do
   fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock >/dev/null 2>&1 || break
   sleep 5
 done
+# Ubuntu's automatic updates can take the lock again at any time, also during the model server
+# setup: every apt-get on this server waits up to 10 minutes for it instead of failing.
+echo 'DPkg::Lock::Timeout "600";' > /etc/apt/apt.conf.d/99-kodera-lock-wait
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq git curl ca-certificates psmisc cron iptables gnupg >/dev/null
