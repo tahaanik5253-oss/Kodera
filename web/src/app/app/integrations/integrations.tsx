@@ -191,7 +191,7 @@ function AddWebhook({ events, onClose, onAdded }: { events: EventOpt[]; onClose:
       footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={add.isPending} disabled={!url || !chosen.length} onClick={() => add.mutate()}>Add webhook</Button></>}>
       <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
         <Field label="URL" help="Must start with https://" error={err || undefined}>
-          <Input type="url" autoFocus value={url} placeholder="https://example.com/hooks/kodera" onChange={(e) => { setUrl(e.target.value); setErr(""); }} />
+          <Input type="url" autoFocus value={url} placeholder="https://example.com/hooks/avaaz" onChange={(e) => { setUrl(e.target.value); setErr(""); }} />
         </Field>
         <fieldset className="grid gap-1">
           <legend className="mb-1 text-sm font-medium text-ink-2">Events</legend>

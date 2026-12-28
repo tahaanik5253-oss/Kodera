@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Privacy policy" };
 export default function PrivacyPage() {
   const n = BRAND.name;
   return (
-    <LegalPage title="Privacy policy" updated="25 December 2026" sections={[
+    <LegalPage look="privacy" title={["Privacy", "policy"]} updated="25 December 2026" sections={[
       ["Who we are", [`${n} provides an AI phone agent that answers calls for businesses ("our clients"). This policy explains what we do with information on this website and in the calls our agent answers.`]],
       ["On this website", ["When you book a demo we keep the details you type (name, e-mail, phone, business, industry, message) and the page you came from, only to contact you about the demo. We do not sell them or use them for advertising."]],
       ["In calls we answer for our clients", [

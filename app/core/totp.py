@@ -19,7 +19,7 @@ from urllib.parse import quote, urlencode
 
 STEP_SECONDS = 30
 DIGITS = 6
-ISSUER = "Kodera"
+ISSUER = "Avaaz"
 PENDING = "pending:"  # users.totp_secret while set-up waits for the first code
 
 

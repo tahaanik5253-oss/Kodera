@@ -86,7 +86,7 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: SecretStr = SecretStr("")
-    smtp_from: str = "Kodera <no-reply@kodera.dev>"
+    smtp_from: str = "Avaaz <no-reply@kodera.dev>"
     # Cost estimate per call minute, in paise, until real provider bills are imported
     # (PLAN.md decision 4). Shown in usage pages and statements.
     rate_telephony_per_min: int = 60
@@ -106,7 +106,7 @@ class Settings(BaseSettings):
 
     # Voice agent. False = old echo test (caller hears their own voice).
     voice_agent_enabled: bool = True
-    agent_name: str = "Kodera"
+    agent_name: str = "Avaaz"
     agent_greeting: str = "Hello, thank you for calling {clinic}. How can I help you today?"
     # Several doctors (Smart Hospital): name them all in the greeting. Off: the greeting stays
     # short and the agent names the doctors when the caller asks for an appointment.

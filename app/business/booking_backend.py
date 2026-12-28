@@ -259,7 +259,7 @@ class HmsBackend:
             patient = await self.client.patient_id(name, f"{self.country_code}{phone}")
             appt_id = await self.client.book(
                 doc, local.date(), local.time(), reason=reason, patient_id=patient,
-                note="Booked by phone (Kodera AI receptionist).",
+                note="Booked by phone (Avaaz AI receptionist).",
             )  # fmt: skip
         except HmsError as exc:
             if exc.rejected:  # taken, or the HMS refused the data

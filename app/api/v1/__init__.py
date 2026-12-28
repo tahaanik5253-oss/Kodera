@@ -30,7 +30,7 @@ from app.core.config import get_settings
 
 def build() -> FastAPI:
     api = FastAPI(
-        title="Kodera Platform API",
+        title="Avaaz Platform API",
         version=__version__,
         docs_url=None,
         redoc_url=None,
@@ -77,7 +77,7 @@ def build() -> FastAPI:
     @api.get("/docs", include_in_schema=False)
     async def docs(request: Request) -> HTMLResponse:
         await _guard(request)
-        return get_swagger_ui_html(openapi_url="/api/v1/openapi.json", title="Kodera API")
+        return get_swagger_ui_html(openapi_url="/api/v1/openapi.json", title="Avaaz API")
 
     return api
 

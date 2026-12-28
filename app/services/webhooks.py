@@ -252,7 +252,7 @@ async def send_test(
             tenant_id=tenant_id,
             webhook_id=hook.id,
             event="test",
-            payload={"message": "Test event from Kodera. Your endpoint works."},
+            payload={"message": "Test event from Avaaz. Your endpoint works."},
             status="pending",
         )
         session.add(delivery)

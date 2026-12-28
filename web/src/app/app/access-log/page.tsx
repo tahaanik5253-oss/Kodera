@@ -40,7 +40,7 @@ export default function AccessLogPage() {
             empty={<EmptyState icon={<Eye />} title="Nobody has opened patient data yet" />}
             columns={[
               { key: "t", header: "When", cell: (a) => <span className="whitespace-nowrap">{fmt.dateTime(a.created_at)}</span> },
-              { key: "w", header: "Who", cell: (a) => <span>{a.user_email || "system"}{a.impersonating_user_id && <span className="ml-1 text-xs text-warn">(Kodera staff)</span>}</span> },
+              { key: "w", header: "Who", cell: (a) => <span>{a.user_email || "system"}{a.impersonating_user_id && <span className="ml-1 text-xs text-warn">(Avaaz staff)</span>}</span> },
               { key: "a", header: "What", cell: (a) => ACCESS_LABEL[a.action] ?? a.action },
               { key: "g", header: "Record", cell: (a) => <span className="font-mono text-sm text-ink-2">{a.target || "–"}</span> },
               { key: "i", header: "From", cell: (a) => <span className="font-mono text-sm text-ink-3">{a.ip || "–"}</span> },

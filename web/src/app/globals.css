@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Kodera design tokens (PLAN.md section 9). Identity: "on air". Warm paper and deep ink,
+/* Avaaz design tokens (PLAN.md section 9). Identity: "on air". Warm paper and deep ink,
    one signal-vermilion accent (primary action, live pulse, active navigation), 1px borders
    instead of shadows, a 4px grid. Status colours are deliberately not the accent, so an error
    never reads as "live". Every colour used in the app comes from here: the default Tailwind
@@ -200,6 +200,38 @@
   }
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+/* Cards that light up under the mouse (position set by VoiceCursor in marketing/fx.tsx). */
+[data-spot] {
+  position: relative;
+  overflow: hidden;
+}
+[data-spot]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 20%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+[data-spot]:hover::before {
+  opacity: 1;
+}
+[data-spot] > * {
+  position: relative;
+}
+
+/* Sign-in form: its parts rise in one after the other. */
+.enter {
+  animation: enter 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
   }
 }
 

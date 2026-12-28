@@ -131,7 +131,7 @@ export function AppShell({
         <Logo compact />
         {!collapsed && (
           <span className="grid min-w-0 leading-tight">
-            <span className="text-base font-semibold tracking-tight text-ink">Kodera</span>
+            <span className="text-base font-semibold tracking-tight text-ink">Avaaz</span>
             <span className="truncate text-xs text-ink-3">{subtitle}</span>
           </span>
         )}

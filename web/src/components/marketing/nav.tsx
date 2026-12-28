@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { BRAND } from "@/content/brand";
 import { cn } from "@/lib/cn";
@@ -23,11 +24,7 @@ const signedIn = () => typeof document !== "undefined" && document.cookie.includ
 export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" className={cn("flex items-center gap-2 text-ink", className)} aria-label={`${BRAND.name} home`}>
-      <span className="grid size-8 place-items-center rounded-lg bg-ink text-bg" aria-hidden>
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-          <path d="M4 12h1.5M8 8v8M12 5v14M16 8v8M19.5 12H20" />
-        </svg>
-      </span>
+      <BrandMark className="size-8 shrink-0" />
       <span className="font-display text-[22px] leading-none tracking-tight">{BRAND.name}</span>
     </Link>
   );

@@ -17,7 +17,7 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Kodera", template: "%s · Kodera" },
+  title: { default: "Avaaz", template: "%s · Avaaz" },
   description: "AI phone agents for every business.",
   robots: { index: false, follow: false },
 };

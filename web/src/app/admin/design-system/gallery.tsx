@@ -91,7 +91,7 @@ export function Gallery() {
   return (
     <div className="grid gap-10">
       <PageHeader
-        eyebrow="Kodera · design system"
+        eyebrow="Avaaz · design system"
         title="Components and tokens"
         description="The building blocks of both dashboards. Switch the theme from the account menu to review dark mode."
       />

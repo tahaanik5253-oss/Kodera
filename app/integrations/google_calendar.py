@@ -178,7 +178,7 @@ class CalendarMirror:
             "summary": f"Appointment: {name}",
             "description": (
                 f"Patient: {name}\nPhone: {phone}\nReason: {reason.strip()[:200]}\n"
-                f"Booked by phone (Kodera voice agent). Call: {call_sid}"
+                f"Booked by phone (Avaaz voice agent). Call: {call_sid}"
             ),
             "start": {"dateTime": start.isoformat(), "timeZone": self.cfg.timezone_name},
             "end": {"dateTime": end.isoformat(), "timeZone": self.cfg.timezone_name},

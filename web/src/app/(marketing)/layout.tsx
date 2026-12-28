@@ -8,7 +8,7 @@ import { BRAND } from "@/content/brand";
 // title. The dashboards keep noindex from the root layout.
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.url),
-  // absolute: not run through the dashboards' "· Kodera" template of the root layout.
+  // absolute: not run through the dashboards' "· Avaaz" template of the root layout.
   title: { absolute: `${BRAND.name}: ${BRAND.tagline}`, template: `%s · ${BRAND.name}` },
   description: BRAND.description,
   robots: { index: true, follow: true },

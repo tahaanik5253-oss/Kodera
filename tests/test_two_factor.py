@@ -21,7 +21,7 @@ def test_codes_match_the_rfc() -> None:
     assert totp.verify(secret, "287082", when=59) == 1
     assert totp.verify(secret, "287082", when=59, after_step=1) is None  # used: no second time
     assert totp.verify(secret, "000000", when=59) is None
-    assert totp.uri(secret, "a@b.dev").startswith("otpauth://totp/Kodera%3Aa%40b.dev?secret=")
+    assert totp.uri(secret, "a@b.dev").startswith("otpauth://totp/Avaaz%3Aa%40b.dev?secret=")
 
 
 async def _turn_on(web: httpx.AsyncClient, email: str) -> str:

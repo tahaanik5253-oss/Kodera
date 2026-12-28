@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Terms of service" };
 export default function TermsPage() {
   const n = BRAND.name;
   return (
-    <LegalPage title="Terms of service" updated="25 December 2026" sections={[
+    <LegalPage look="terms" title={["Terms of", "service"]} sections={[
       ["The service", [`${n} answers your business's phone calls with an AI agent, following the business details and instructions you give it in the dashboard, and shows you each call's outcome, transcript and recording.`]],
       ["Your account", ["Keep your sign-in private and give each team member their own account. You are responsible for what is done with your account and for the instructions you give the agent."]],
       ["Using it fairly", ["Use the agent for your own business calls, follow the laws on calling and recording where you operate, and tell callers when calls are recorded. Do not use it for spam, unsolicited sales calls or anything unlawful."]],

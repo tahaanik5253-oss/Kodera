@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Refunds and cancellation" };
 
 export default function RefundPage() {
   return (
-    <LegalPage title="Refunds and cancellation" updated="25 December 2026" sections={[
+    <LegalPage look="refund" title={["Refunds and", "cancellation"]} sections={[
       ["Monthly plans", [`${BRAND.name} plans are billed monthly in advance and renew automatically until you cancel.`]],
       ["Cancelling", [`You can cancel any time by writing to ${BRAND.salesEmail}. Your plan stays active until the end of the month you have paid for, and you are not charged again.`]],
       ["Refunds", [

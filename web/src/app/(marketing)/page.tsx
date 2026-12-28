@@ -4,7 +4,7 @@ import Link from "next/link";
 import { IndustryMarquee } from "@/components/marketing/marquee";
 import { MarketingMotion } from "@/components/marketing/motion";
 import { Container, CtaBand, Eyebrow, Faq, FAQS, PricingCards, SectionHead } from "@/components/marketing/sections";
-import { CalendarVisual, CampaignVisual, DashboardVisual, HeroPhone, SecurityVisual } from "@/components/marketing/visuals";
+import { CalendarVisual, CampaignVisual, DashboardVisual, HeroPhone, SecurityBanner } from "@/components/marketing/visuals";
 import { Button } from "@/components/ui/button";
 import { INDUSTRIES } from "@/content/industries";
 
@@ -13,7 +13,6 @@ const FEATURES = [
   { eyebrow: "Answer & book", title: "Books appointments while you work.", points: ["Answers every call on the first ring", "Offers real free times", "No double bookings"], visual: <CalendarVisual /> },
   { eyebrow: "Call out", title: "Calls your customers for you.", points: ["Upload a list: Excel or CSV", "Reminders 1 hour before", "Respects do-not-call and quiet hours"], visual: <CampaignVisual /> },
   { eyebrow: "See everything", title: "Every call, in one dashboard.", points: ["Recordings and transcripts", "AI summary of each call", "Bookings, leads and messages"], visual: <DashboardVisual /> },
-  { eyebrow: "Private", title: "Built to HIPAA standards.", points: ["Encrypted recordings", "Two-step sign-in", "You choose how long data is kept"], visual: <SecurityVisual /> },
 ];
 
 const STEPS = [
@@ -100,6 +99,7 @@ export default function HomePage() {
               <div data-reveal className={i % 2 ? "lg:order-1" : ""}>{f.visual}</div>
             </div>
           ))}
+          <SecurityBanner title="Built to HIPAA standards." />
         </Container>
       </section>
 

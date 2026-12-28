@@ -3,7 +3,7 @@
 // Product pictures for the website, drawn in code (sharp on every screen, always like the real
 // product). Each one animates when it scrolls into view (GSAP + ScrollTrigger); with reduced
 // motion it simply shows its finished state.
-import { BellRing, CalendarCheck2, Check, Lock, PhoneCall, ShieldCheck, Sparkles } from "lucide-react";
+import { BellRing, CalendarCheck2, CalendarX2, Check, KeyRound, LockKeyhole, LogOut, PhoneCall, ScrollText, Sparkles, UserCog } from "lucide-react";
 import { useRef } from "react";
 
 import { cn } from "@/lib/cn";
@@ -279,21 +279,58 @@ export function DashboardVisual() {
 }
 
 /** Security: a shield and what protects the data. */
-export function SecurityVisual() {
-  const root = useInView((tl) => {
-    tl.from("[data-shield]", { scale: 0.7, autoAlpha: 0, duration: 0.6, ease: "back.out(1.7)" })
-      .from("[data-lock]", { y: 14, autoAlpha: 0, duration: 0.4, stagger: 0.1 }, "-=0.2");
+const CONTROLS = [
+  { icon: LockKeyhole, label: "AES-256 encryption" },
+  { icon: KeyRound, label: "Two-step sign-in" },
+  { icon: ScrollText, label: "Access log" },
+  { icon: LogOut, label: "Auto sign-out" },
+  { icon: CalendarX2, label: "Auto-delete old data" },
+  { icon: UserCog, label: "Role permissions" },
+];
+
+// A caller's voice (left) that turns into even, unreadable marks once it passes the lock.
+const VOICE = Array.from({ length: 34 }, (_, i) => 0.16 + 0.84 * Math.abs(Math.sin(i * 0.72) * Math.cos(i * 0.21)));
+
+// The banner is light in both themes, so it carries its own ink colours.
+const SECURITY_COLORS = {
+  "--ink": "#16171a", "--ink-2": "#4a4c52", "--accent": "#d0401b",
+  backgroundImage: "radial-gradient(90% 130% at 32% 108%, #eecfc4 0%, #edd9d1 42%, #ede3dc 72%, #ede9e4 100%)",
+} as React.CSSProperties;
+
+export function SecurityBanner({ title }: { title: string }) {
+  const root = useInView((tl, q) => {
+    tl.from(q("[data-voice]"), { scaleY: 0.08, duration: 0.5, ease: "power2.out", stagger: 0.015 })
+      .from(q("[data-seal]"), { scale: 0.6, autoAlpha: 0, duration: 0.4, ease: "power3.out" }, "-=0.25")
+      .from(q("[data-cipher]"), { autoAlpha: 0, duration: 0.2, stagger: 0.012 }, "-=0.2");
   });
   return (
-    <Frame className="bg-ink text-bg">
-      <div ref={root} className="grid justify-items-center gap-6 py-4">
-        <span data-shield className="grid size-20 place-items-center rounded-3xl bg-accent text-accent-ink"><ShieldCheck className="size-10" /></span>
-        <div className="flex flex-wrap justify-center gap-2">
-          {["AES-256 encryption", "Two-step sign-in", "Access log", "Auto sign-out", "Auto-delete old data", "Role permissions"].map((t) => (
-            <span key={t} data-lock className="flex items-center gap-1.5 rounded-full border border-bg/15 bg-bg/5 px-3 py-1.5 text-sm"><Lock className="size-3.5 text-accent" />{t}</span>
+    <div ref={root} style={SECURITY_COLORS} className="overflow-hidden rounded-3xl text-ink">
+      <div className="grid gap-6 px-6 pt-10 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-16 lg:px-14 lg:pt-14">
+        <h2 data-split className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] leading-[1.02] tracking-tight">{title}</h2>
+        <p data-reveal className="max-w-md text-lg text-ink-2">Every recording is encrypted, and you choose how long data is kept.</p>
+      </div>
+
+      <div className="flex h-20 items-center gap-4 my-10 px-6 lg:my-12 lg:h-24 lg:gap-6 lg:px-14" aria-hidden>
+        <div className="flex h-full min-w-0 flex-1 items-center justify-between">
+          {VOICE.map((level, i) => (
+            <span key={i} data-voice className={cn("w-[3px] rounded-full bg-accent lg:w-1", i % 2 && "max-sm:hidden")} style={{ height: `${Math.round(level * 100)}%` }} />
+          ))}
+        </div>
+        <span data-seal className="grid size-14 shrink-0 place-items-center rounded-full bg-ink text-white"><LockKeyhole className="size-6" /></span>
+        <div className="flex h-full min-w-0 flex-1 items-center justify-between">
+          {VOICE.map((_, i) => (
+            <span key={i} data-cipher className={cn("h-3 w-[3px] rounded-full bg-ink/35 lg:w-1", i % 2 && "max-sm:hidden")} />
           ))}
         </div>
       </div>
-    </Frame>
+
+      <ul className="grid grid-cols-2 gap-px border-t border-ink/12 bg-ink/12 sm:grid-cols-3">
+        {CONTROLS.map(({ icon: Icon, label }) => (
+          <li key={label} className="flex items-center gap-3 bg-[#eedcd4] px-6 py-5 text-base font-medium lg:px-14">
+            <Icon className="size-5 shrink-0 text-accent" aria-hidden />{label}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
