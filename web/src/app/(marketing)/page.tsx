@@ -121,7 +121,7 @@ export default function HomePage() {
       <section className="bg-surface-2 py-24 lg:py-32">
         <Container className="grid gap-14">
           <SectionHead center eyebrow="Industries" title="Made for your business." />
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
             {INDUSTRIES.map((i) => (
               <Link key={i.slug} href={`/industries/${i.slug}`} data-reveal
                 className="group grid justify-items-start gap-4 rounded-3xl bg-surface p-6 transition-transform duration-300 hover:-translate-y-1">

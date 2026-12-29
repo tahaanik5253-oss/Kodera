@@ -7,6 +7,8 @@
 //   data-reveal   fades up when it scrolls into view (batched)
 //   data-count    number counts up from 0 when seen (the element's text is the final value)
 //   data-parallax="0.15"  drifts slower than the page
+// No `once: true` on the triggers: it makes a trigger delete itself, and when that happens while
+// ScrollTrigger is measuring (moving between pages) the page crashes. They play once regardless.
 // With reduced motion nothing moves and everything is simply there.
 import { useRef } from "react";
 
@@ -34,7 +36,7 @@ export function MarketingMotion({ children }: { children: React.ReactNode }) {
                 ease: "expo.out",
                 stagger: 0.08,
                 delay: hero ? 0.1 : 0,
-                scrollTrigger: hero ? undefined : { trigger: el, start: "top 85%", once: true },
+                scrollTrigger: hero ? undefined : { trigger: el, start: "top 85%" },
               }),
           });
         });
@@ -43,8 +45,14 @@ export function MarketingMotion({ children }: { children: React.ReactNode }) {
         gsap.set(items, { autoAlpha: 0, y: 28 });
         ScrollTrigger.batch(items, {
           start: "top 88%",
-          once: true,
-          onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, stagger: 0.08, overwrite: true }),
+          onEnter: (batch) => {
+            // After a jump down the page (/#faq), everything above is in the batch too: show that
+            // at once, or the part people came for waits its turn behind it.
+            const passed = batch.filter((el) => el.getBoundingClientRect().bottom < 0);
+            const seen = batch.filter((el) => !passed.includes(el));
+            if (passed.length) gsap.set(passed, { autoAlpha: 1, y: 0, overwrite: true });
+            if (seen.length) gsap.to(seen, { autoAlpha: 1, y: 0, stagger: 0.08, overwrite: true });
+          },
         });
 
         q("[data-count]").forEach((el: Element) => {
@@ -56,7 +64,7 @@ export function MarketingMotion({ children }: { children: React.ReactNode }) {
             ease: "power2.out",
             snap: { v: 1 },
             onUpdate: () => { el.textContent = String(box.v); },
-            scrollTrigger: { trigger: el, start: "top 90%", once: true },
+            scrollTrigger: { trigger: el, start: "top 90%" },
           });
         });
 

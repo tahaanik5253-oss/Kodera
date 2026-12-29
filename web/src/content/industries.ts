@@ -1,7 +1,7 @@
 // The industries the marketing site speaks to. The agent itself adapts to any business: these
 // are examples with their own page (/industries/<slug>). Claims stay to what the product does.
 import type { LucideIcon } from "lucide-react";
-import { Building2, Car, GraduationCap, HeartPulse, Hotel, Scale, Scissors, UtensilsCrossed } from "lucide-react";
+import { BriefcaseBusiness, Building2, Car, Factory, GraduationCap, HeartPulse, Hotel, Scale, Scissors, UtensilsCrossed } from "lucide-react";
 
 export type Turn = { who: "caller" | "agent"; text: string };
 
@@ -202,6 +202,52 @@ export const INDUSTRIES: Industry[] = [
       { who: "agent", text: "Booked for Saturday at 10 AM. We look forward to meeting you." },
     ],
     form: "education",
+  },
+  {
+    slug: "manufacturers",
+    name: "Manufacturers",
+    short: "Takes order enquiries and dealer calls while your team runs the floor.",
+    icon: Factory,
+    headline: "Every order enquiry answered, even mid-shift.",
+    sub: "Dealers and buyers call while your team is on the shop floor. Avaaz notes what they need, answers common questions and books a call with your sales team.",
+    pains: ["Nobody hears the phone on the shop floor", "Bulk enquiries go to whoever answers first", "Dealers call again and again for the same details"],
+    jobs: [
+      { title: "Order enquiries", body: "Notes the product, quantity and delivery place for your sales team." },
+      { title: "Product questions", body: "Answers with the product details and prices you give it." },
+      { title: "Sales calls and visits", body: "Books a call or a factory visit at a time that is free." },
+      { title: "Messages for each team", body: "Dispatch, accounts and support each get a clear message." },
+    ],
+    call: [
+      { who: "agent", text: "Apex Packaging, good morning. How can I help?" },
+      { who: "caller", text: "I need a quote for 5,000 printed boxes." },
+      { who: "agent", text: "Noted: 5,000 printed boxes. Which city should we deliver to?" },
+      { who: "caller", text: "Surat, by the end of the month." },
+      { who: "agent", text: "Thank you. Our sales team can call you at 3 PM today. Shall I book that?" },
+    ],
+    form: "manufacturing",
+  },
+  {
+    slug: "business-owners",
+    name: "Business owners",
+    short: "Answers your business phone, so you can run the business.",
+    icon: BriefcaseBusiness,
+    headline: "Run your business. We'll get the phone.",
+    sub: "When you are the owner, the sales team and the front desk, calls get missed. Avaaz answers every one, books what it can and sends you a short summary.",
+    pains: ["You are the only one who can pick up", "Customers call during meetings and dinner", "Missed calls become someone else's customers"],
+    jobs: [
+      { title: "Answers day and night", body: "Greets every caller in your business's name." },
+      { title: "Books appointments", body: "Offers your real free times, with no double bookings." },
+      { title: "Captures new leads", body: "Saves the name, number and what the caller wants." },
+      { title: "Urgent calls to you", body: "Sends urgent calls to your phone and takes a message for the rest." },
+    ],
+    call: [
+      { who: "agent", text: "Patel Home Services, good evening. How can I help?" },
+      { who: "caller", text: "Can someone look at my air conditioner?" },
+      { who: "agent", text: "Of course. Tomorrow at 11 AM or 4 PM is free. Which suits you?" },
+      { who: "caller", text: "11 is good." },
+      { who: "agent", text: "Booked for tomorrow at 11 AM. We'll call you before the visit." },
+    ],
+    form: "business",
   },
 ];
 

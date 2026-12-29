@@ -16,7 +16,7 @@ function useInView(build: (tl: gsap.core.Timeline, q: (s: string) => Element[]) 
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add(MOTION_OK, () => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top 80%", once: true } });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top 80%" } });
       build(tl, gsap.utils.selector(root));
     });
     return () => mm.revert();

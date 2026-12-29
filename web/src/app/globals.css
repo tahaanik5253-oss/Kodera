@@ -213,7 +213,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 20%, transparent), transparent);
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--spot, color-mix(in srgb, var(--accent) 20%, transparent)), transparent);
   opacity: 0;
   transition: opacity 400ms ease;
 }
@@ -222,6 +222,21 @@
 }
 [data-spot] > * {
   position: relative;
+}
+
+/* FAQ answers slide open (browsers without ::details-content simply show them). */
+.faq {
+  interpolate-size: allow-keywords;
+}
+.faq::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition: block-size 400ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms ease, content-visibility 400ms allow-discrete;
+}
+.faq[open]::details-content {
+  block-size: auto;
+  opacity: 1;
 }
 
 /* Sign-in form: its parts rise in one after the other. */

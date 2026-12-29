@@ -1,10 +1,12 @@
 // Building blocks shared by the marketing pages. Server components: the motion comes from data
 // attributes picked up by MarketingMotion.
-import { Check } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+
+import { headerFont } from "./page-hero";
 
 export function Container({ className, children }: { className?: string; children: React.ReactNode }) {
   return <div className={cn("mx-auto w-full max-w-[1200px] px-5 lg:px-8", className)}>{children}</div>;
@@ -80,16 +82,18 @@ export const FAQS = [
   { q: "Is my data safe?", a: "Encrypted, access-logged and deleted on your schedule. Built to HIPAA standards." },
 ];
 
-export function Faq() {
+/** One answer open at a time; the first starts open so people see how it works. */
+export function Faq({ items = FAQS }: { items?: { q: string; a: string }[] }) {
   return (
-    <div className="mx-auto grid max-w-3xl divide-y divide-border rounded-2xl border border-border bg-surface">
-      {FAQS.map((f) => (
-        <details key={f.q} data-reveal className="group px-6 py-5 [&_summary::-webkit-details-marker]:hidden">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-md font-medium text-ink">
+    <div className="mx-auto grid w-full max-w-3xl gap-3">
+      {items.map((f, i) => (
+        <details key={f.q} name="faq" open={i === 0} data-reveal
+          className="faq group rounded-2xl border border-border bg-surface transition-colors duration-300 open:border-transparent open:bg-[linear-gradient(120deg,var(--accent-soft),var(--warn-soft))] hover:border-accent [&_summary::-webkit-details-marker]:hidden">
+          <summary className={cn(headerFont.className, "flex cursor-pointer list-none items-center justify-between gap-5 rounded-2xl px-6 py-5 text-[20px] font-semibold leading-snug text-ink lg:px-8 lg:text-[22px]")}>
             {f.q}
-            <span className="grid size-7 shrink-0 place-items-center rounded-full border border-border text-ink-3 transition-transform duration-300 group-open:rotate-45" aria-hidden>+</span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-text transition-[rotate,background-color,color] duration-300 group-open:rotate-45 group-open:bg-accent group-open:text-accent-ink" aria-hidden><Plus className="size-5" /></span>
           </summary>
-          <p className="mt-3 text-base leading-relaxed text-ink-2">{f.a}</p>
+          <p className="max-w-2xl px-6 pb-6 text-[17px] leading-[1.7] text-ink/90 lg:px-8 lg:pb-7 lg:text-[18px]">{f.a}</p>
         </details>
       ))}
     </div>

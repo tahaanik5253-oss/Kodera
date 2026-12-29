@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { MarketingMotion } from "@/components/marketing/motion";
 import { LiveCall } from "@/components/marketing/live-call";
+import { SalonSections } from "@/components/marketing/salon";
 import { Container, CtaBand, Eyebrow, SectionHead } from "@/components/marketing/sections";
 import { Button } from "@/components/ui/button";
 import { BRAND } from "@/content/brand";
@@ -26,6 +27,7 @@ export default async function IndustryPage({ params }: PageProps<"/industries/[s
   const others = INDUSTRIES.filter((x) => x.slug !== i.slug).slice(0, 4);
   return (
     <MarketingMotion>
+      {i.slug === "salons" ? <SalonSections industry={i} /> : <>
       <section className="relative pb-16 pt-28 lg:pb-24 lg:pt-36">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(55%_50%_at_75%_15%,var(--accent-soft),transparent_70%)]" aria-hidden />
         <Container className="relative grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
@@ -67,6 +69,7 @@ export default async function IndustryPage({ params }: PageProps<"/industries/[s
           </div>
         </Container>
       </section>
+      </>}
 
       <section className="py-20 lg:py-24">
         <Container className="grid gap-10">
