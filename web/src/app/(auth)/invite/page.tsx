@@ -1,5 +1,7 @@
 "use client";
 
+import { headerFont } from "@/components/marketing/page-hero";
+import { cn } from "@/lib/cn";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -21,7 +23,7 @@ function Accept() {
   return (
     <div className="grid gap-8">
       <div className="grid gap-2">
-        <h1 className="font-display text-xl tracking-tight">Join your team</h1>
+        <h1 className={cn(headerFont.className, "text-[34px] font-semibold leading-[1.2] tracking-[-0.02em]")}>Join your team</h1>
         <p className="text-base text-ink-3">Choose a password to finish setting up your account.</p>
       </div>
       <NewPasswordForm

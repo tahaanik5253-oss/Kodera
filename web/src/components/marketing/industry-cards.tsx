@@ -1,13 +1,15 @@
 "use client";
 
-// The two phone notices that float over the salon pictures.
+// The two phone notices that float over the industry pictures.
 import { Check, Phone } from "lucide-react";
 import { useRef } from "react";
 
+import { cn } from "@/lib/cn";
+
 import { gsap, MOTION_OK, useGSAP } from "./gsap";
 
-/** "Booking confirmed" pops up from the barber's phone, then floats. */
-export function BookedCard({ mark, name }: { mark: React.ReactNode; name: string }) {
+/** What Avaaz just booked: pops up next to the happy owner, then floats. */
+export function BookedCard({ mark, title, body, className }: { mark: React.ReactNode; title: string; body: string; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   useGSAP(() => {
     const mm = gsap.matchMedia();
@@ -21,17 +23,17 @@ export function BookedCard({ mark, name }: { mark: React.ReactNode; name: string
     return () => mm.revert();
   }, { scope: root });
   return (
-    <div ref={root} className="absolute -top-28 left-4 w-[250px] lg:-left-6 lg:top-[3%] lg:w-[43%] lg:max-w-[250px]" aria-hidden>
+    <div ref={root} className={cn("absolute -top-28 left-4 w-[250px] lg:top-[3%]", className)} aria-hidden>
       <div data-card className="rotate-[-5deg] rounded-2xl bg-[#fffaf2] p-3.5 text-[#1c1210] shadow-[0_18px_40px_-16px_rgb(92_16_32/0.55)] lg:p-4">
         <svg data-sparks viewBox="0 0 40 30" className="absolute -right-3 -top-7 h-8 w-10" stroke="#fffaf2" strokeWidth="5" strokeLinecap="round">
           <path data-spark d="M6 26L2 12" /><path data-spark d="M18 24L20 6" /><path data-spark d="M29 27L38 14" />
         </svg>
         <div className="flex items-center gap-2.5">
           {mark}
-          <b className="flex-1 text-[14px] font-semibold leading-tight lg:text-[16px]">Booking confirmed!</b>
+          <b className="flex-1 text-[14px] font-semibold leading-tight lg:text-[16px]">{title}</b>
           <span data-tick className="grid size-6 shrink-0 place-items-center rounded-full bg-[#12854f] text-white lg:size-7"><Check className="size-4" strokeWidth={3} /></span>
         </div>
-        <p className="mt-2.5 text-[13px] leading-snug lg:text-[14px]">Your client&rsquo;s appointment has been booked with {name}.</p>
+        <p className="mt-2.5 text-[13px] leading-snug lg:text-[14px]">{body}</p>
       </div>
     </div>
   );

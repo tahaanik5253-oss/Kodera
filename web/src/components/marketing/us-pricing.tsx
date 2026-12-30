@@ -49,10 +49,10 @@ function Rolling({ value }: { value: number }) {
 
 function Slider({ label, value, shown, min, max, step = 1, onChange }: { label: string; value: number; shown: string; min: number; max: number; step?: number; onChange: (v: number) => void }) {
   return (
-    <label className="grid gap-3">
-      <span className="flex items-baseline justify-between gap-4 text-[16px]"><span className="text-ink-2">{label}</span><span className="text-[20px] font-semibold tabular-nums text-ink">{shown}</span></span>
+    <label className="relative grid gap-3">
+      <span className="flex items-baseline justify-between gap-4 text-[17px]"><span className="font-medium">{label}</span><span className="text-[24px] font-semibold tabular-nums">{shown}</span></span>
       <input type="range" min={min} max={max} step={step} value={value} aria-valuetext={shown} onChange={(e) => onChange(Number(e.target.value))}
-        className="h-6 w-full cursor-pointer accent-accent" />
+        className="range" style={{ "--fill": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties} />
     </label>
   );
 }
@@ -100,23 +100,43 @@ export function UsPricing() {
   const minutes = calls * length * 30;
   const best = PLANS.reduce((a, b) => (costOf(b, minutes) < costOf(a, minutes) ? b : a));
   const cost = costOf(best, minutes);
+  const dearest = Math.max(...PLANS.map((p) => costOf(p, minutes)));
   const customers = Math.ceil(cost / worth);
   const over = Math.max(0, minutes - best.minutes);
   return (
     <MotionConfig reducedMotion="user">
       <div className="grid gap-14 lg:gap-20">
-        <section data-reveal aria-labelledby="fit-title" className="grid gap-10 rounded-3xl border border-border bg-surface p-7 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:p-12">
-          <div className="grid content-start gap-8">
-            <h2 id="fit-title" className={cn(headerFont.className, "text-[clamp(26px,2.6vw,34px)] font-semibold leading-tight text-ink")}>Find the plan that costs you least</h2>
+        <section data-reveal aria-labelledby="fit-title" className="grid overflow-hidden rounded-3xl lg:grid-cols-[1.1fr_1fr]">
+          <div data-cursor="#3a0a1c" className="relative grid content-start gap-9 overflow-hidden p-7 text-[#3a0a1c] lg:p-12" style={{ background: "radial-gradient(80% 90% at 100% 100%, #ffd27a 0%, transparent 90%), radial-gradient(80% 90% at 0% 0%, #ff9db5 0%, transparent 90%), #ffb795" }}>
+            <PanelGlow color="rgb(255 244 210 / 0.55)" />
+            <h2 id="fit-title" className={cn(headerFont.className, "relative text-[clamp(28px,2.9vw,38px)] font-semibold leading-[1.18] tracking-[-0.02em]")}>Find the plan that costs you least</h2>
             <Slider label="Calls you get in a day" value={calls} shown={String(calls)} min={2} max={250} onChange={setCalls} />
             <Slider label="Length of a usual call" value={length} shown={`${length} min`} min={1} max={10} onChange={setLength} />
             <Slider label="What a new customer is worth" value={worth} shown={usd(worth)} min={20} max={1000} step={10} onChange={setWorth} />
           </div>
-          <div className="grid content-center gap-5 lg:border-l lg:border-border lg:pl-16" aria-live="polite">
-            <p className="text-[17px] text-ink-2">For about {minutes.toLocaleString("en-US")} minutes a month, your best fit is</p>
-            <p className={cn(headerFont.className, "text-[44px] font-semibold leading-none text-accent-text")}>{best.name}</p>
-            <p className="text-[17px] text-ink-2"><span className="text-[28px] font-semibold text-ink"><Rolling value={cost} /></span> a month{over > 0 && `, with ${over.toLocaleString("en-US")} extra minutes`}</p>
-            <p className="border-t border-border pt-5 text-[17px] leading-relaxed text-ink-2"><b className="font-semibold text-ink">{customers} new {customers === 1 ? "customer" : "customers"}</b> a month would cover it. Setup is a separate, one-time fee.</p>
+          {/* Takes the colours of the plan that fits: the three backgrounds cross-fade. */}
+          <div data-cursor={best.look.ink} className="relative grid content-center gap-7 overflow-hidden p-7 transition-colors duration-500 lg:p-12" style={{ color: best.look.ink }}>
+            {PLANS.map((p) => <div key={p.key} className={cn("absolute inset-0 transition-opacity duration-700", p === best ? "opacity-100" : "opacity-0")} style={{ background: p.look.background }} aria-hidden />)}
+            <div className="relative grid gap-2" aria-live="polite">
+              <p className="text-[17px]">For about {minutes.toLocaleString("en-US")} minutes a month, your best fit is</p>
+              <motion.p key={best.key} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className={cn(headerFont.className, "text-[clamp(48px,5vw,68px)] font-semibold leading-[1.1] tracking-[-0.03em]")} style={{ color: best.look.accent }}>{best.name}</motion.p>
+              <p className="text-[17px]"><span className="text-[32px] font-semibold"><Rolling value={cost} /></span> a month{over > 0 && `, with ${over.toLocaleString("en-US")} extra minutes`}</p>
+            </div>
+            <div className="relative grid gap-3.5 text-[16px]">
+              <p>What each plan would cost you:</p>
+              {PLANS.map((p) => {
+                const price = costOf(p, minutes);
+                return (
+                  <div key={p.key} className={cn("grid grid-cols-[84px_1fr_64px] items-center gap-3", p === best && "font-semibold")}>
+                    <span>{p.name}</span>
+                    <span className="h-3 overflow-hidden rounded-full bg-current/15"><span className="block h-full origin-left rounded-full transition-transform duration-500 ease-out" style={{ background: p === best ? best.look.accent : "color-mix(in srgb, currentColor 45%, transparent)", transform: `scaleX(${price / dearest})` }} /></span>
+                    <span className="text-right tabular-nums">{usd(price)}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="relative border-t border-current/25 pt-5 text-[17px] leading-relaxed"><b className="font-semibold">{customers} new {customers === 1 ? "customer" : "customers"}</b> a month would cover it. Setup is a separate, one-time fee.</p>
           </div>
         </section>
         <div className="grid items-stretch gap-6 lg:grid-cols-3">

@@ -1,5 +1,7 @@
 "use client";
 
+import { headerFont } from "@/components/marketing/page-hero";
+import { cn } from "@/lib/cn";
 import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -23,14 +25,14 @@ function Reset() {
     return (
       <div className="grid gap-4">
         <CheckCircle2 className="size-8 text-ok" aria-hidden />
-        <h1 className="font-display text-xl tracking-tight">Password changed</h1>
+        <h1 className={cn(headerFont.className, "text-[34px] font-semibold leading-[1.2] tracking-[-0.02em]")}>Password changed</h1>
         <p className="text-base text-ink-2">Every other browser was signed out. Sign in with the new password.</p>
         <Link href="/login" className="text-sm font-medium text-accent-text hover:underline">Sign in</Link>
       </div>
     );
   return (
     <div className="grid gap-8">
-      <h1 className="font-display text-xl tracking-tight">Choose a new password</h1>
+      <h1 className={cn(headerFont.className, "text-[34px] font-semibold leading-[1.2] tracking-[-0.02em]")}>Choose a new password</h1>
       <NewPasswordForm
         submitLabel="Change password"
         onSubmit={async ({ password }) => {

@@ -224,6 +224,40 @@
   position: relative;
 }
 
+/* The plan finder's sliders: a thick track filled up to the thumb (--fill). */
+.range {
+  appearance: none;
+  width: 100%;
+  height: 14px;
+  border-radius: 99px;
+  cursor: pointer;
+  background: linear-gradient(90deg, #b3123f, #e8481c) 0 / var(--fill) 100% no-repeat, rgb(58 10 28 / 0.18);
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border: 7px solid #3a0a1c;
+  border-radius: 50%;
+  background: #ffe9c9;
+  transition: scale 200ms ease;
+}
+.range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  border: 7px solid #3a0a1c;
+  border-radius: 50%;
+  background: #ffe9c9;
+}
+.range:hover::-webkit-slider-thumb {
+  scale: 1.15;
+}
+.range:focus-visible {
+  outline: 3px solid #3a0a1c;
+  outline-offset: 10px;
+}
+
 /* FAQ answers slide open (browsers without ::details-content simply show them). */
 .faq {
   interpolate-size: allow-keywords;

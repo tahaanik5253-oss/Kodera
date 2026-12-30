@@ -1,5 +1,7 @@
 "use client";
 
+import { headerFont } from "@/components/marketing/page-hero";
+import { cn } from "@/lib/cn";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { MailCheck } from "lucide-react";
 import Link from "next/link";
@@ -33,7 +35,7 @@ export default function ForgotPasswordPage() {
     return (
       <div className="grid gap-4">
         <MailCheck className="size-8 text-ok" aria-hidden />
-        <h1 className="font-display text-xl tracking-tight">Check your e-mail</h1>
+        <h1 className={cn(headerFont.className, "text-[34px] font-semibold leading-[1.2] tracking-[-0.02em]")}>Check your e-mail</h1>
         <p className="text-base text-ink-2">
           If <span className="font-medium text-ink">{sentTo}</span> has an account, a reset link is on its way. It works
           for one hour.
@@ -47,7 +49,7 @@ export default function ForgotPasswordPage() {
   return (
     <div className="grid gap-8">
       <div className="grid gap-2">
-        <h1 className="font-display text-xl tracking-tight">Reset your password</h1>
+        <h1 className={cn(headerFont.className, "text-[34px] font-semibold leading-[1.2] tracking-[-0.02em]")}>Reset your password</h1>
         <p className="text-base text-ink-3">We will e-mail you a link to choose a new one.</p>
       </div>
       <form noValidate onSubmit={onSubmit} className="grid gap-4">

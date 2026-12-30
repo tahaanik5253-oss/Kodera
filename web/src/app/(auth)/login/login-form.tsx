@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -67,7 +67,7 @@ export function LoginForm() {
         key={shake}
         noValidate
         onSubmit={onSubmit}
-        className={cn("grid gap-5 [&_input]:h-12 [&_input]:text-[16px] [&_label]:text-[15px]", !shake && "enter [animation-delay:120ms]")}
+        className={cn("grid gap-5 [&_input]:h-13 [&_input]:rounded-xl [&_input]:bg-bg [&_input]:px-4 [&_input]:text-[16px] [&_label]:text-[16px]", !shake && "enter [animation-delay:120ms]")}
         animate={shake ? { x: [0, -6, 6, -4, 4, 0] } : undefined}
         transition={{ duration: 0.36 }}
       >
@@ -94,8 +94,8 @@ export function LoginForm() {
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} className="font-mono tracking-widest" />
           </Field>
         )}
-        <Button type="submit" variant="primary" size="lg" loading={form.formState.isSubmitting} className="mt-1 w-full">
-          Sign in
+        <Button type="submit" variant="primary" size="lg" loading={form.formState.isSubmitting} className="group mt-1 h-13 w-full rounded-xl border-transparent bg-[linear-gradient(95deg,#b3123f,#d13d14)] text-[17px] text-white hover:bg-[linear-gradient(95deg,#9a0d35,#b9330e)]">
+          Sign in <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
         </Button>
       </motion.form>
       <p className="enter text-md text-ink-2 [animation-delay:240ms]">

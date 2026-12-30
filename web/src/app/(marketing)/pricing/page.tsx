@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 
 import { VoiceCursor } from "@/components/marketing/fx";
 import { MarketingMotion } from "@/components/marketing/motion";
+import { headerFont } from "@/components/marketing/page-hero";
 import { Container, CtaBand, Faq, SectionHead } from "@/components/marketing/sections";
 import { UsPricing } from "@/components/marketing/us-pricing";
 import { BRAND } from "@/content/brand";
+import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -31,10 +33,15 @@ export default function PricingPage() {
   return (
     <MarketingMotion>
       <VoiceCursor />
-      <section className="pb-16 pt-32 lg:pt-40">
-        <Container className="grid gap-14">
-          <SectionHead center eyebrow="Pricing" title="Pay for minutes, not for people."
-            sub="Every plan has every feature. Start with a free trial of 100 minutes, then pick the plan that fits your calls." />
+      <section className="relative pb-16 pt-32 lg:pt-36">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-[radial-gradient(45%_60%_at_22%_18%,rgb(214_28_88/0.26),transparent),radial-gradient(45%_60%_at_80%_22%,rgb(255_150_50/0.24),transparent)]" aria-hidden />
+        <Container className="relative grid gap-14">
+          <div className="mx-auto grid max-w-3xl justify-items-center gap-5 text-center">
+            <h1 data-split data-split-now className={cn(headerFont.className, "text-[clamp(38px,5.6vw,70px)] font-semibold leading-[1.15] tracking-[-0.025em] text-ink")}>
+              Pay for minutes, <em className="bg-[linear-gradient(95deg,#b3123f,#c2410c)] bg-clip-text pb-[0.12em] pr-[0.08em] text-transparent dark:bg-[linear-gradient(95deg,#ff7a9a,#ffb43c)]">not for people.</em>
+            </h1>
+            <p data-reveal className="max-w-2xl text-[18px] leading-relaxed text-ink-2 lg:text-[20px]">Every plan has every feature. Start with a free trial of 100 minutes, then pick the plan that fits your calls.</p>
+          </div>
           <UsPricing />
           <div data-reveal className="grid gap-6 rounded-2xl border border-border bg-surface p-8">
             <h2 className="text-lg font-semibold text-ink">Included in every plan</h2>
