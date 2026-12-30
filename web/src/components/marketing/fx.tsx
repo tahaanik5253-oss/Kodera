@@ -12,7 +12,7 @@ import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "./gsap";
 const MOUSE_OK = `${MOTION_OK} and (hover: hover) and (pointer: fine)`;
 
 /** Runs `tick` every frame, only while the element is on screen. */
-function whileVisible(el: Element | null, tick: () => void) {
+export function whileVisible(el: Element | null, tick: () => void) {
   const st = ScrollTrigger.create({
     trigger: el, start: "top bottom", end: "bottom top",
     onToggle: (self) => (self.isActive ? gsap.ticker.add(tick) : gsap.ticker.remove(tick)),

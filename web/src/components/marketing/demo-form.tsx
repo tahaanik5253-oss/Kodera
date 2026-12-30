@@ -14,7 +14,7 @@ import { BRAND } from "@/content/brand";
 import { INDUSTRIES } from "@/content/industries";
 import { cn } from "@/lib/cn";
 
-import { LiveWave, PanelGlow, type Wave } from "./fx";
+import { PanelGlow, whileVisible } from "./fx";
 import { gsap, MOTION_OK, useGSAP } from "./gsap";
 import { headerFont } from "./page-hero";
 
@@ -34,11 +34,6 @@ const RULES: Partial<Record<keyof Values, (v: string) => string | undefined>> = 
 
 const PANEL = "radial-gradient(70% 70% at 100% 100%, #ffc94d 0%, #ff9d5c 45%, transparent 100%), radial-gradient(70% 70% at 0% 0%, #ff86a5 0%, transparent 90%), #ffa98f";
 const INK = "#3a0a1c";
-const WAVES: Wave[] = [
-  { width: 2.5, opacity: 0.35, d: "M0 40C40 40 60 22 90 22C122 22 128 62 160 62C192 62 200 28 232 28C262 28 276 40 320 40" },
-  { width: 5, d: "M0 40C40 40 50 52 80 52C112 52 112 10 134 10C162 10 168 70 192 70C220 70 222 30 248 30C274 30 284 40 320 40" },
-];
-
 const moves = () => matchMedia(MOTION_OK).matches;
 
 /** Fills in the industry when an industry page's "Book a demo" brought the visitor here. */
@@ -66,28 +61,85 @@ function Choices({ legend, name, value, options, onChange, error }: { legend: st
   );
 }
 
-/** The phone call on the left: it uses the visitor's business name and industry as they type. */
+const BARS = 52;
+
+/** How loud each bar of a spoken line is: words are bursts, vowels are loud, spaces are silence. */
+function loudness(text: string, bar: number) {
+  const at = (n: number) => {
+    const c = text[Math.floor((n / BARS) * text.length)]?.toLowerCase() ?? " ";
+    if (/[\s.,?!:;'"]/.test(c)) return 0.07;
+    return (/[aeiou\d]/.test(c) ? 0.66 : 0.3) + ((c.charCodeAt(0) * 7 + n * 13) % 10) / 30;
+  };
+  return Math.min(1, at(bar) * 0.76 + (at(Math.max(0, bar - 1)) + at(Math.min(BARS - 1, bar + 1))) * 0.12);
+}
+
+/** The phone call on the left. It uses the visitor's business name and industry as they type, and
+ *  its waveform is made from the words being said, so a different name really looks different. */
 function Preview({ company, industry }: { company: string; industry: string }) {
   const root = useRef<HTMLDivElement>(null);
+  const [speaking, setSpeaking] = useState(-1); // -1: nothing plays (reduced motion)
   const call = INDUSTRIES.find((i) => i.form === industry)?.call;
+  const business = company.trim() || "your business";
   const lines = [
-    { who: "agent", text: <>Thank you for calling <b className="font-semibold">{company.trim() || "your business"}</b>. How can I help?</> },
+    { who: "agent", text: `Thank you for calling ${business}. How can I help?` },
     { who: "caller", text: call?.[1].text ?? "Hi, are you free tomorrow?" },
     { who: "agent", text: call?.[2].text ?? "Yes. I have 11 AM or 4 PM. Which suits you?" },
   ];
+  const said = useRef(lines);
+  useEffect(() => { said.current = lines; });
   useGSAP(() => {
-    if (moves()) gsap.from("[data-say]", { autoAlpha: 0, y: 14, duration: 0.5, stagger: 0.28 });
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      gsap.from("[data-say]", { autoAlpha: 0, y: 14, duration: 0.5, stagger: 0.2, clearProps: "all" });
+      const bars = gsap.utils.toArray<HTMLElement>("[data-bar]", root.current);
+      let line = 0, began = performance.now(), last = began;
+      setSpeaking(0);
+      const stop = whileVisible(root.current, () => {
+        const now = performance.now();
+        if (now - last > 500) began += now - last; // was off screen: carry on where it stopped
+        last = now;
+        const text = said.current[line].text;
+        const played = (now - began) / (700 + text.length * 48); // about the speed of speech
+        if (played > 1.18) { // a short breath before the next person talks
+          line = (line + 1) % said.current.length;
+          began = now;
+          setSpeaking(line);
+          return;
+        }
+        bars.forEach((bar, i) => {
+          const away = i - played * BARS;
+          const voice = Math.exp((-away * away) / 14) * (0.5 + 0.5 * Math.sin(now / 45 + i * 1.9));
+          const level = loudness(text, i);
+          bar.style.transform = `scaleY(${Math.min(1, level * (away < 0 ? 0.82 : 0.4) + voice * level * 0.7).toFixed(3)})`;
+          bar.style.opacity = away < 0 ? "1" : "0.38";
+        });
+      });
+      return () => { stop(); setSpeaking(-1); };
+    });
+    return () => mm.revert();
   }, { scope: root, dependencies: [industry], revertOnUpdate: true });
+  const caller = lines[speaking]?.who === "caller";
   return (
-    <div ref={root} className="grid gap-4 rounded-2xl bg-[#3a0a1c] p-5 text-[#fff1e6] lg:p-6">
+    <div ref={root} className="grid gap-5 rounded-2xl bg-[#3a0a1c] p-5 text-[#fff1e6] lg:p-6">
       <div className="flex items-center justify-between gap-3">
         <span className="min-w-0 truncate text-[16px] font-semibold">{company.trim() || "Your business"}</span>
-        <span className="flex shrink-0 items-center gap-2 text-[14px] text-[#ffc9a8]"><span className="size-2 animate-pulse rounded-full bg-[#ffc94d]" />Preview call</span>
+        <span className="shrink-0 text-[14px] text-[#ffc9a8]">Preview call</span>
       </div>
-      <LiveWave viewBox="0 0 320 80" base={40} waves={WAVES} className="h-14 w-full text-[#ffb35c]" />
+      <div className="grid gap-3" aria-hidden>
+        <div className={cn("flex h-20 items-center justify-between transition-colors duration-500 lg:h-24", caller ? "text-[#ff8fae]" : "text-[#ffb347]")}>
+          {Array.from({ length: BARS }, (_, i) => (
+            <span key={i} data-bar className={cn("h-full w-[3px] rounded-full bg-current lg:w-1", i % 2 && "max-sm:hidden")} style={{ transform: `scaleY(${loudness(lines[0].text, i).toFixed(3)})` }} />
+          ))}
+        </div>
+        <p className="h-5 text-[14px] text-[#ffc9a8]">{speaking < 0 ? "" : caller ? "Caller is speaking" : `${BRAND.name} is speaking`}</p>
+      </div>
       <div className="grid gap-2.5 text-[15px] leading-snug lg:text-[16px]">
         {lines.map((l, i) => (
-          <p key={i} data-say className={cn("max-w-[88%] rounded-2xl px-4 py-2.5 [overflow-wrap:anywhere]", l.who === "agent" ? "justify-self-start rounded-bl-md bg-[#5d1a30]" : "justify-self-end rounded-br-md bg-[#ffd9bd] text-[#3a0a1c]")}>{l.text}</p>
+          <p key={i} data-say className={cn("max-w-[88%] rounded-2xl px-4 py-2.5 transition-[background-color,box-shadow] duration-500 [overflow-wrap:anywhere]",
+            l.who === "agent" ? "justify-self-start rounded-bl-md bg-[#5d1a30]" : "justify-self-end rounded-br-md bg-[#ffd9bd] text-[#3a0a1c]",
+            i === speaking && (l.who === "agent" ? "bg-[#7b2440] shadow-[0_0_0_2px_#ffb347]" : "shadow-[0_0_0_2px_#ff8fae]"))}>
+            {i === 0 ? <>Thank you for calling <b className="font-semibold">{business}</b>. How can I help?</> : l.text}
+          </p>
         ))}
       </div>
     </div>
